@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মেহেরপুর</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#f1f8f3;color:#17321f}
+header{background:#1b8a3a;color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+.wrap{max-width:600px;margin:0 auto;padding:12px}
+#q{width:100%;padding:12px 14px;font-size:16px;border:2px solid #1b8a3a;border-radius:24px;outline:none}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #1b8a3a;background:#fff;color:#1b8a3a;font-size:14px}
+.chip.on{background:#1b8a3a;color:#fff}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card small{color:#5b7a64}
+.card .ph{font-size:15px;margin-top:4px}
+.call{background:#1b8a3a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:22px;font-size:15px;white-space:nowrap}
+#none{text-align:center;color:#5b7a64;padding:30px;display:none}
+</style>
+</head>
+<body>
+<header><h1>মেহেরপুর</h1><p>জেলার ব্যবসা, দোকান ও ডাক্তারের তথ্য</p></header>
+<div class="wrap">
+<input id="q" placeholder="নাম বা ক্যাটাগরি খুঁজুন...">
+<div id="cats"></div>
+<div id="list"></div>
+<div id="none">কিছু পাওয়া যায়নি</div>
+</div>
+<script>
+var data=[
+{n:"মেহেরপুর সুপার শপ",c:"দোকান",p:"01700-000001"},
+{n:"আল-আমিন ফার্মেসি",c:"ফার্মেসি",p:"01700-000002"},
+{n:"সুন্দরবন রেস্টুরেন্ট",c:"রেস্টুরেন্ট",p:"01700-000003"},
+{n:"রহমান ইলেকট্রনিক্স",c:"ইলেকট্রনিক্স",p:"01700-000004"},
+{n:"নিউ ফ্যাশন হাউস",c:"কাপড়",p:"01700-000005"},
+{n:"মা মেডিকেল হল",c:"ফার্মেসি",p:"01700-000006"},
+{n:"সবুজ বইঘর",c:"দোকান",p:"01700-000007"},
+{n:"শহর মোবাইল সেন্টার",c:"ইলেকট্রনিক্স",p:"01700-000008"},
+{n:"আম্রকানন হোটেল",c:"রেস্টুরেন্ট",p:"01700-000009"},
+{n:"তাজ টেইলার্স",c:"কাপড়",p:"01700-000010"},
+{n:"ডাঃ আব্দুল করিম (মেডিসিন)",c:"ডাক্তার",p:"01800-000001"},
+{n:"ডাঃ রুবিনা খাতুন (গাইনি)",c:"ডাক্তার",p:"01800-000002"},
+{n:"ডাঃ সোহেল রানা (শিশু)",c:"ডাক্তার",p:"01800-000003"},
+{n:"ডাঃ মিজানুর রহমান (হৃদরোগ)",c:"ডাক্তার",p:"01800-000004"},
+{n:"ডাঃ নাসরিন জাহান (চর্ম)",c:"ডাক্তার",p:"01800-000005"}
+];
+var cat="সব";
+var cats=["সব"];
+data.forEach(function(d){if(cats.indexOf(d.c)<0)cats.push(d.c)});
+var catBox=document.getElementById("cats");
+var list=document.getElementById("list");
+var none=document.getElementById("none");
+var q=document.getElementById("q");
+
+function drawCats(){
+  catBox.innerHTML="";
+  cats.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="chip"+(c===cat?" on":"");
+    b.textContent=c;
+    b.onclick=function(){cat=c;drawCats();draw()};
+    catBox.appendChild(b);
+  });
+}
+function draw(){
+  var t=q.value.trim().toLowerCase();
+  list.innerHTML="";
+  var count=0;
+  data.forEach(function(d){
+    if(cat!=="সব"&&d.c!==cat)return;
+    if(t&&(d.n+" "+d.c).toLowerCase().indexOf(t)<0)return;
+    count++;
+    var card=document.createElement("div");card.className="card";
+    var info=document.createElement("div");
+    var h=document.createElement("h3");h.textContent=d.n;
+    var s=document.createElement("small");s.textContent=d.c;
+    var p=document.createElement("div");p.className="ph";p.textContent=d.p;
+    info.appendChild(h);info.appendChild(s);info.appendChild(p);
+    var a=document.createElement("a");a.className="call";
+    a.href="tel:"+d.p.replace(/-/g,"");
+    a.textContent="📞 কল";
+    card.appendChild(info);card.appendChild(a);
+    list.appendChild(card);
+  });
+  none.style.display=count?"none":"block";
+}
+q.oninput=draw;
+drawCats();draw();
+</script>
+</body>
+</html>
