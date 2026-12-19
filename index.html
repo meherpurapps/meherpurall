@@ -38,8 +38,11 @@ header p{margin:4px 0 0;font-size:14px;opacity:.9}
 .box h2{margin:0 0 12px;color:#1b8a3a;font-size:20px}
 .box label{display:block;font-size:14px;margin:10px 0 4px}
 .box input{width:100%;padding:11px;font-size:16px;border:1px solid #9bc9a8;border-radius:10px}
+.prev{width:100%;max-height:170px;object-fit:cover;border-radius:10px;margin-top:8px}
+.rmimg{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid #c62828;background:#fff;color:#c62828;font-size:14px}
 .btns{display:flex;gap:8px;margin-top:16px}
 .btns button{flex:1;padding:12px;border-radius:12px;border:0;font-size:16px}
+.btns button:disabled{opacity:.6}
 .ok{background:#1b8a3a;color:#fff}
 .no{background:#e8efe9;color:#17321f}
 .msg{color:#c62828;font-size:14px;margin-top:8px;min-height:18px}
@@ -86,10 +89,12 @@ header p{margin:4px 0 0;font-size:14px;opacity:.9}
 <input id="fPhone" type="tel" required>
 <label>ঠিকানা (ঐচ্ছিক)</label>
 <input id="fAddr">
-<label>ছবির লিংক (ঐচ্ছিক, https:// দিয়ে শুরু)</label>
-<input id="fImg">
+<label>ছবি (ঐচ্ছিক)</label>
+<input id="fFile" type="file" accept="image/*">
+<img id="fPrev" class="prev hidden" alt="">
+<button type="button" id="fRm" class="rmimg hidden">ছবি সরান</button>
 <div id="fMsg" class="msg"></div>
-<div class="btns"><button type="button" id="fCancel" class="no">বাতিল</button><button type="submit" class="ok">সংরক্ষণ</button></div>
+<div class="btns"><button type="button" id="fCancel" class="no">বাতিল</button><button type="submit" id="fSave" class="ok">সংরক্ষণ</button></div>
 </form>
 </div>
 
@@ -106,13 +111,16 @@ const firebaseConfig = {
   messagingSenderId: "592844806091",
   appId: "1:592844806091:web:5ee97824cd4ea52892884e"
 };
+const CLOUD_NAME = "jdaandar";
+const UPLOAD_PRESET = "meherpur_unsigned";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const col = collection(db, "places");
 
 const $ = id => document.getElementById(id);
-let data = [], cat = "সব", isAdmin = false, editId = null;
+let data = [], cat = "সব", isAdmin = false, editId = null, curImg = "";
 
 function drawCats() {
   const names = ["সব"];
@@ -224,23 +232,84 @@ $("loginForm").addEventListener("submit", async e => {
 });
 $("outBtn").onclick = () => signOut(auth);
 
+function showPrev(src) {
+  const im = $("fPrev");
+  if (src) { im.src = src; im.classList.remove("hidden"); $("fRm").classList.remove("hidden"); }
+  else { im.removeAttribute("src"); im.classList.add("hidden"); $("fRm").classList.add("hidden"); }
+}
+
 function openForm(d) {
   editId = d ? d.id : null;
+  curImg = d ? (d.imageUrl || "") : "";
   $("fTitle").textContent = d ? "তথ্য সম্পাদনা" : "নতুন তথ্য";
   $("fName").value = d ? (d.name || "") : "";
   $("fCat").value = d ? (d.category || "") : "";
   $("fPhone").value = d ? (d.phone || "") : "";
   $("fAddr").value = d ? (d.address || "") : "";
-  $("fImg").value = d ? (d.imageUrl || "") : "";
+  $("fFile").value = "";
+  showPrev(curImg);
   $("fMsg").textContent = "";
+  $("fSave").disabled = false;
   $("formModal").classList.remove("hidden");
 }
 $("addBtn").onclick = () => openForm(null);
 $("fCancel").onclick = () => $("formModal").classList.add("hidden");
+
+$("fFile").addEventListener("change", () => {
+  const f = $("fFile").files[0];
+  if (f) showPrev(URL.createObjectURL(f));
+  else showPrev(curImg);
+});
+$("fRm").onclick = () => { curImg = ""; $("fFile").value = ""; showPrev(""); };
+
+function resizeImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1000;
+      let w = img.width, h = img.height;
+      if (w > max || h > max) {
+        const r = Math.min(max / w, max / h);
+        w = Math.round(w * r); h = Math.round(h * r);
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/jpeg", 0.8);
+    };
+    img.onerror = () => rej(new Error("img"));
+    img.src = url;
+  });
+}
+
+async function uploadImage(file) {
+  const blob = await resizeImage(file);
+  const fd = new FormData();
+  fd.append("file", blob, "photo.jpg");
+  fd.append("upload_preset", UPLOAD_PRESET);
+  const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
+  if (!r.ok) throw new Error("upload");
+  const j = await r.json();
+  if (!j.secure_url) throw new Error("nourl");
+  return j.secure_url;
+}
+
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
-  const img = $("fImg").value.trim();
-  if (img && img.indexOf("https://") !== 0) { $("fMsg").textContent = "ছবির লিংক https:// দিয়ে শুরু হতে হবে।"; return; }
+  $("fSave").disabled = true;
+  let img = curImg;
+  const f = $("fFile").files[0];
+  if (f) {
+    $("fMsg").textContent = "ছবি আপলোড হচ্ছে...";
+    try { img = await uploadImage(f); }
+    catch (err) {
+      $("fMsg").textContent = "ছবি আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।";
+      $("fSave").disabled = false;
+      return;
+    }
+  }
   const p = {
     name: $("fName").value.trim(),
     category: $("fCat").value.trim(),
@@ -256,6 +325,7 @@ $("form").addEventListener("submit", async e => {
   } catch (err) {
     $("fMsg").textContent = "সংরক্ষণ হয়নি। অ্যাডমিন হিসেবে লগইন আছেন কিনা দেখুন।";
   }
+  $("fSave").disabled = false;
 });
 </script>
 </body>
