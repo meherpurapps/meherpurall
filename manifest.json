@@ -1,0 +1,16 @@
+{
+  "name": "মেহেরপুর",
+  "short_name": "মেহেরপুর",
+  "description": "মেহেরপুর জেলার ব্যবসা, দোকান ও ডাক্তারের তথ্য",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b8a3a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
