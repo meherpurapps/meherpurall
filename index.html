@@ -3,94 +3,260 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b8a3a">
 <title>মেহেরপুর</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:sans-serif;background:#f1f8f3;color:#17321f}
-header{background:#1b8a3a;color:#fff;padding:18px 16px 14px;text-align:center}
+header{background:#1b8a3a;color:#fff;padding:18px 16px 14px;text-align:center;position:relative}
 header h1{margin:0;font-size:26px}
 header p{margin:4px 0 0;font-size:14px;opacity:.9}
+.adminlink{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:16px;padding:6px 10px;font-size:13px}
 .wrap{max-width:600px;margin:0 auto;padding:12px}
 #q{width:100%;padding:12px 14px;font-size:16px;border:2px solid #1b8a3a;border-radius:24px;outline:none}
 #cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
 .chip{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #1b8a3a;background:#fff;color:#1b8a3a;font-size:14px}
 .chip.on{background:#1b8a3a;color:#fff}
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card{background:#fff;border-radius:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);overflow:hidden}
+.card img{width:100%;max-height:180px;object-fit:cover;display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px}
 .card h3{margin:0 0 4px;font-size:17px}
 .card small{color:#5b7a64}
 .card .ph{font-size:15px;margin-top:4px}
+.card .ad{font-size:13px;color:#5b7a64;margin-top:2px}
 .call{background:#1b8a3a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:22px;font-size:15px;white-space:nowrap}
-#none{text-align:center;color:#5b7a64;padding:30px;display:none}
+.tools{display:flex;gap:8px;padding:0 14px 12px}
+.tools button{flex:1;padding:8px;border-radius:10px;border:1px solid #1b8a3a;background:#fff;color:#1b8a3a;font-size:14px}
+.tools .del{border-color:#c62828;color:#c62828}
+#status{text-align:center;color:#5b7a64;padding:30px}
+#adminBar{background:#e3f4e8;padding:10px 12px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+#adminBar button{padding:9px 14px;border-radius:18px;border:0;background:#1b8a3a;color:#fff;font-size:14px}
+#adminBar .out{background:#fff;color:#1b8a3a;border:1px solid #1b8a3a}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto}
+.box h2{margin:0 0 12px;color:#1b8a3a;font-size:20px}
+.box label{display:block;font-size:14px;margin:10px 0 4px}
+.box input{width:100%;padding:11px;font-size:16px;border:1px solid #9bc9a8;border-radius:10px}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btns button{flex:1;padding:12px;border-radius:12px;border:0;font-size:16px}
+.ok{background:#1b8a3a;color:#fff}
+.no{background:#e8efe9;color:#17321f}
+.msg{color:#c62828;font-size:14px;margin-top:8px;min-height:18px}
 </style>
 </head>
 <body>
-<header><h1>মেহেরপুর</h1><p>জেলার ব্যবসা, দোকান ও ডাক্তারের তথ্য</p></header>
+<header>
+<h1>মেহেরপুর</h1>
+<p>জেলার ব্যবসা, দোকান ও ডাক্তারের তথ্য</p>
+<button id="adminBtn" class="adminlink">🔒 অ্যাডমিন</button>
+</header>
+<div id="adminBar" class="hidden">
+<button id="addBtn">➕ নতুন যোগ করুন</button>
+<button id="outBtn" class="out">লগআউট</button>
+</div>
 <div class="wrap">
 <input id="q" placeholder="নাম বা ক্যাটাগরি খুঁজুন...">
 <div id="cats"></div>
 <div id="list"></div>
-<div id="none">কিছু পাওয়া যায়নি</div>
+<div id="status">তথ্য আনা হচ্ছে...</div>
 </div>
-<script>
-var data=[
-{n:"মেহেরপুর সুপার শপ",c:"দোকান",p:"01700-000001"},
-{n:"আল-আমিন ফার্মেসি",c:"ফার্মেসি",p:"01700-000002"},
-{n:"সুন্দরবন রেস্টুরেন্ট",c:"রেস্টুরেন্ট",p:"01700-000003"},
-{n:"রহমান ইলেকট্রনিক্স",c:"ইলেকট্রনিক্স",p:"01700-000004"},
-{n:"নিউ ফ্যাশন হাউস",c:"কাপড়",p:"01700-000005"},
-{n:"মা মেডিকেল হল",c:"ফার্মেসি",p:"01700-000006"},
-{n:"সবুজ বইঘর",c:"দোকান",p:"01700-000007"},
-{n:"শহর মোবাইল সেন্টার",c:"ইলেকট্রনিক্স",p:"01700-000008"},
-{n:"আম্রকানন হোটেল",c:"রেস্টুরেন্ট",p:"01700-000009"},
-{n:"তাজ টেইলার্স",c:"কাপড়",p:"01700-000010"},
-{n:"ডাঃ আব্দুল করিম (মেডিসিন)",c:"ডাক্তার",p:"01800-000001"},
-{n:"ডাঃ রুবিনা খাতুন (গাইনি)",c:"ডাক্তার",p:"01800-000002"},
-{n:"ডাঃ সোহেল রানা (শিশু)",c:"ডাক্তার",p:"01800-000003"},
-{n:"ডাঃ মিজানুর রহমান (হৃদরোগ)",c:"ডাক্তার",p:"01800-000004"},
-{n:"ডাঃ নাসরিন জাহান (চর্ম)",c:"ডাক্তার",p:"01800-000005"}
-];
-var cat="সব";
-var cats=["সব"];
-data.forEach(function(d){if(cats.indexOf(d.c)<0)cats.push(d.c)});
-var catBox=document.getElementById("cats");
-var list=document.getElementById("list");
-var none=document.getElementById("none");
-var q=document.getElementById("q");
 
-function drawCats(){
-  catBox.innerHTML="";
-  cats.forEach(function(c){
-    var b=document.createElement("button");
-    b.className="chip"+(c===cat?" on":"");
-    b.textContent=c;
-    b.onclick=function(){cat=c;drawCats();draw()};
-    catBox.appendChild(b);
+<div id="loginModal" class="modal hidden">
+<form id="loginForm" class="box">
+<h2>অ্যাডমিন লগইন</h2>
+<label>ইমেইল</label>
+<input id="lEmail" type="email" autocomplete="username" required>
+<label>পাসওয়ার্ড</label>
+<input id="lPass" type="password" autocomplete="current-password" required>
+<div id="lMsg" class="msg"></div>
+<div class="btns"><button type="button" id="lCancel" class="no">বাতিল</button><button type="submit" class="ok">লগইন</button></div>
+</form>
+</div>
+
+<div id="formModal" class="modal hidden">
+<form id="form" class="box">
+<h2 id="fTitle">নতুন তথ্য</h2>
+<label>নাম *</label>
+<input id="fName" required>
+<label>ক্যাটাগরি * (যেমন: দোকান, ফার্মেসি, ডাক্তার)</label>
+<input id="fCat" list="catList" required>
+<datalist id="catList"><option value="দোকান"><option value="ফার্মেসি"><option value="রেস্টুরেন্ট"><option value="ডাক্তার"><option value="হাসপাতাল"><option value="ইলেকট্রনিক্স"><option value="কাপড়"><option value="অন্যান্য"></datalist>
+<label>মোবাইল নম্বর *</label>
+<input id="fPhone" type="tel" required>
+<label>ঠিকানা (ঐচ্ছিক)</label>
+<input id="fAddr">
+<label>ছবির লিংক (ঐচ্ছিক, https:// দিয়ে শুরু)</label>
+<input id="fImg">
+<div id="fMsg" class="msg"></div>
+<div class="btns"><button type="button" id="fCancel" class="no">বাতিল</button><button type="submit" class="ok">সংরক্ষণ</button></div>
+</form>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCxdBYhel5adC-3nv0fnM7CNfUYpMuaY20",
+  authDomain: "meherpur-app.firebaseapp.com",
+  projectId: "meherpur-app",
+  storageBucket: "meherpur-app.firebasestorage.app",
+  messagingSenderId: "592844806091",
+  appId: "1:592844806091:web:5ee97824cd4ea52892884e"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const col = collection(db, "places");
+
+const $ = id => document.getElementById(id);
+let data = [], cat = "সব", isAdmin = false, editId = null;
+
+function drawCats() {
+  const names = ["সব"];
+  data.forEach(d => { if (d.category && names.indexOf(d.category) < 0) names.push(d.category); });
+  if (names.indexOf(cat) < 0) cat = "সব";
+  const box = $("cats");
+  box.innerHTML = "";
+  names.forEach(n => {
+    const b = document.createElement("button");
+    b.className = "chip" + (n === cat ? " on" : "");
+    b.textContent = n;
+    b.onclick = () => { cat = n; drawCats(); draw(); };
+    box.appendChild(b);
   });
 }
-function draw(){
-  var t=q.value.trim().toLowerCase();
-  list.innerHTML="";
-  var count=0;
-  data.forEach(function(d){
-    if(cat!=="সব"&&d.c!==cat)return;
-    if(t&&(d.n+" "+d.c).toLowerCase().indexOf(t)<0)return;
+
+function draw() {
+  const t = $("q").value.trim().toLowerCase();
+  const list = $("list");
+  list.innerHTML = "";
+  let count = 0;
+  data.forEach(d => {
+    if (cat !== "সব" && d.category !== cat) return;
+    if (t && ((d.name || "") + " " + (d.category || "")).toLowerCase().indexOf(t) < 0) return;
     count++;
-    var card=document.createElement("div");card.className="card";
-    var info=document.createElement("div");
-    var h=document.createElement("h3");h.textContent=d.n;
-    var s=document.createElement("small");s.textContent=d.c;
-    var p=document.createElement("div");p.className="ph";p.textContent=d.p;
-    info.appendChild(h);info.appendChild(s);info.appendChild(p);
-    var a=document.createElement("a");a.className="call";
-    a.href="tel:"+d.p.replace(/-/g,"");
-    a.textContent="📞 কল";
-    card.appendChild(info);card.appendChild(a);
+    const card = document.createElement("div");
+    card.className = "card";
+    if (d.imageUrl && d.imageUrl.indexOf("https://") === 0) {
+      const im = document.createElement("img");
+      im.src = d.imageUrl; im.alt = d.name || ""; im.loading = "lazy";
+      card.appendChild(im);
+    }
+    const row = document.createElement("div");
+    row.className = "row";
+    const info = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = d.name || "";
+    const s = document.createElement("small"); s.textContent = d.category || "";
+    const p = document.createElement("div"); p.className = "ph"; p.textContent = d.phone || "";
+    info.appendChild(h); info.appendChild(s); info.appendChild(p);
+    if (d.address) {
+      const a = document.createElement("div"); a.className = "ad"; a.textContent = "📍 " + d.address;
+      info.appendChild(a);
+    }
+    const call = document.createElement("a");
+    call.className = "call";
+    call.href = "tel:" + String(d.phone || "").replace(/[^0-9+]/g, "");
+    call.textContent = "📞 কল";
+    row.appendChild(info); row.appendChild(call);
+    card.appendChild(row);
+    if (isAdmin) {
+      const tools = document.createElement("div");
+      tools.className = "tools";
+      const e = document.createElement("button"); e.textContent = "✏️ সম্পাদনা";
+      e.onclick = () => openForm(d);
+      const x = document.createElement("button"); x.className = "del"; x.textContent = "🗑 মুছুন";
+      x.onclick = async () => {
+        if (!confirm("\"" + (d.name || "") + "\" মুছে ফেলবেন?")) return;
+        try { await deleteDoc(doc(db, "places", d.id)); }
+        catch (err) { alert("মোছা যায়নি। অ্যাডমিন হিসেবে লগইন আছেন কিনা দেখুন।"); }
+      };
+      tools.appendChild(e); tools.appendChild(x);
+      card.appendChild(tools);
+    }
     list.appendChild(card);
   });
-  none.style.display=count?"none":"block";
+  const st = $("status");
+  if (count === 0) {
+    st.textContent = data.length === 0 ? "এখনো কোনো তথ্য যোগ করা হয়নি।" : "কিছু পাওয়া যায়নি";
+    st.classList.remove("hidden");
+  } else {
+    st.classList.add("hidden");
+  }
 }
-q.oninput=draw;
-drawCats();draw();
+
+onSnapshot(col, snap => {
+  data = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  data.sort((a, b) => (a.name || "").localeCompare(b.name || "", "bn"));
+  drawCats(); draw();
+}, () => {
+  const st = $("status");
+  st.textContent = "তথ্য আনতে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।";
+  st.classList.remove("hidden");
+});
+
+$("q").oninput = draw;
+
+onAuthStateChanged(auth, u => {
+  isAdmin = !!u;
+  $("adminBar").classList.toggle("hidden", !isAdmin);
+  $("adminBtn").classList.toggle("hidden", isAdmin);
+  draw();
+});
+
+$("adminBtn").onclick = () => { $("lMsg").textContent = ""; $("loginModal").classList.remove("hidden"); };
+$("lCancel").onclick = () => $("loginModal").classList.add("hidden");
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("lMsg").textContent = "অপেক্ষা করুন...";
+  try {
+    await signInWithEmailAndPassword(auth, $("lEmail").value.trim(), $("lPass").value);
+    $("lPass").value = "";
+    $("loginModal").classList.add("hidden");
+  } catch (err) {
+    const c = err && err.code;
+    if (c === "auth/too-many-requests") $("lMsg").textContent = "অনেকবার ভুল হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।";
+    else if (c === "auth/network-request-failed") $("lMsg").textContent = "ইন্টারনেট সংযোগ দেখুন।";
+    else $("lMsg").textContent = "ইমেইল বা পাসওয়ার্ড ভুল।";
+  }
+});
+$("outBtn").onclick = () => signOut(auth);
+
+function openForm(d) {
+  editId = d ? d.id : null;
+  $("fTitle").textContent = d ? "তথ্য সম্পাদনা" : "নতুন তথ্য";
+  $("fName").value = d ? (d.name || "") : "";
+  $("fCat").value = d ? (d.category || "") : "";
+  $("fPhone").value = d ? (d.phone || "") : "";
+  $("fAddr").value = d ? (d.address || "") : "";
+  $("fImg").value = d ? (d.imageUrl || "") : "";
+  $("fMsg").textContent = "";
+  $("formModal").classList.remove("hidden");
+}
+$("addBtn").onclick = () => openForm(null);
+$("fCancel").onclick = () => $("formModal").classList.add("hidden");
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const img = $("fImg").value.trim();
+  if (img && img.indexOf("https://") !== 0) { $("fMsg").textContent = "ছবির লিংক https:// দিয়ে শুরু হতে হবে।"; return; }
+  const p = {
+    name: $("fName").value.trim(),
+    category: $("fCat").value.trim(),
+    phone: $("fPhone").value.trim(),
+    address: $("fAddr").value.trim(),
+    imageUrl: img
+  };
+  $("fMsg").textContent = "সংরক্ষণ হচ্ছে...";
+  try {
+    if (editId) await updateDoc(doc(db, "places", editId), p);
+    else await addDoc(col, Object.assign({ createdAt: serverTimestamp() }, p));
+    $("formModal").classList.add("hidden");
+  } catch (err) {
+    $("fMsg").textContent = "সংরক্ষণ হয়নি। অ্যাডমিন হিসেবে লগইন আছেন কিনা দেখুন।";
+  }
+});
 </script>
 </body>
 </html>
